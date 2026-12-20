@@ -1,50 +1,25 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const metadata = {
-  title: "ImagiNET · IT Consulting & Software Architecture",
-  description: "IT Consultant specializing in .NET, backend architecture and scalable systems.",
+export const metadata: Metadata = {
+  title: "ImagiNET | Aplikacje, backend .NET i integracje dla firm",
+  description:
+    "Projektuję i buduję aplikacje, backend .NET oraz integracje dla firm. Od pierwszego szkicu pomysłu po stabilny system na produkcji.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#05060a",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-    lang="en"
-    className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-    <body className="min-h-full flex flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
-      {/* BACKGROUND LAYER */}
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-
-        {/* gradient base */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950" />
-
-        {/* floating blob 1 */}
-        <div className="absolute top-[-200px] left-[-200px] w-[500px] h-[500px] bg-sky-500/20 blur-[120px]" />
-
-        {/* floating blob 2 */}
-        <div className="absolute bottom-[-200px] right-[-200px] w-[500px] h-[500px] bg-indigo-500/20 blur-[120px]" />
-
-        <div className="fixed inset-0 -z-10 opacity-[0.03] pointer-events-none bg-[url('/noise.png')]" />
-
-      </div>
-
-      {children}
-    </body>
-  </html>
+    <html lang="pl" className={`${geistSans.variable} ${geistMono.variable} bg-[#05060a]`}>
+      <body>{children}</body>
+    </html>
   );
 }
