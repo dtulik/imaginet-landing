@@ -9,7 +9,7 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 
 const LINKEDIN = "https://www.linkedin.com/in/dariusz-tulik-b58b65a8/";
 const EMAIL = "dariusz.tulik@imaginet.pl";
@@ -75,6 +75,7 @@ function SectionHead({ eyebrow, title, lead }: { eyebrow: string; title: ReactNo
 
 const navLinks = [
   { href: "#uslugi", label: "Usługi" },
+  { href: "#realizacje", label: "Realizacje" },
   { href: "#proces", label: "Proces" },
   { href: "#ai", label: "AI" },
   { href: "#o-mnie", label: "O mnie" },
@@ -297,7 +298,7 @@ function FlowViz() {
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.35 + i * 0.25, duration: 0.5 }}
-              className="h-px w-6 origin-left bg-gradient-to-r from-indigo-400 to-violet-400 sm:w-10"
+              className="h-px w-4 origin-left bg-gradient-to-r from-indigo-400 to-violet-400 sm:w-10"
             />
           )}
         </div>
@@ -463,6 +464,248 @@ function Highlights() {
             </SpotlightCard>
           </Reveal>
         ))}
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------- work ----------------------------------- */
+
+type Project = {
+  name: string;
+  kind: string;
+  /** Adres bez https://, tak jak widać go w pasku przeglądarki. */
+  domain: string;
+  text: string;
+  points: string[];
+  tech: string[];
+  note?: string;
+  /** Zaplecze niewidoczne dla klientów, zrzuty 2000 × 1280. */
+  panel?: { title: string; text: string; image: string }[];
+  /** Kolor poświaty za zrzutami ekranu. */
+  glow: string;
+  /** Zrzuty z folderu public/realizacje: komputer 1440 × 900, telefon 390 × 844. */
+  desktop: string;
+  phone: string;
+};
+
+/** Kolejna realizacja to kolejny wpis na liście. Co druga karta ma zrzuty po lewej stronie. */
+const projects: Project[] = [
+  {
+    name: "Ul. Miodowa",
+    kind: "Sklep internetowy",
+    domain: "ulmiodowa.pl",
+    text: "Sklep z miodami, w którym smaku szuka się po kolorze. Zaprojektowany, zaprogramowany i uruchomiony od zera.",
+    points: [
+      "Panel do produktów, zamówień i ustawień",
+      "Tak samo wygodny na telefonie i na komputerze",
+      "Własny serwer z codzienną kopią zapasową",
+    ],
+    tech: [".NET 10", "PostgreSQL", "React", "TypeScript", "Docker"],
+    note: "Wersja demonstracyjna, zamawianie jest wyłączone.",
+    glow: "rgba(245, 171, 53, 0.34)",
+    desktop: "/realizacje/ul-miodowa-komputer.webp",
+    phone: "/realizacje/ul-miodowa-telefon.webp",
+    panel: [
+      { title: "Zamówienia", text: "Wszystkie w jednym miejscu, z filtrem statusów.", image: "/realizacje/ul-miodowa-panel-zamowienia.webp" },
+      { title: "Szczegóły zamówienia", text: "Zmiana statusu i pełna historia.", image: "/realizacje/ul-miodowa-panel-zamowienie.webp" },
+      { title: "Produkty", text: "Zdjęcia, ceny i warianty bez pomocy programisty.", image: "/realizacje/ul-miodowa-panel-produkt.webp" },
+    ],
+  },
+];
+
+type Shot = { src: string; title: string; width: number; height: number };
+
+/** Zdjęcie do powiększenia. To zwykły link, więc można je też otworzyć w nowej karcie. */
+function ZoomLink({ shot, onOpen, className = "", children }: { shot: Shot; onOpen: () => void; className?: string; children: ReactNode }) {
+  const onClick = (e: MouseEvent) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    onOpen();
+  };
+  return (
+    <a href={shot.src} onClick={onClick} className={`zoom ${className}`} aria-label={`Powiększ: ${shot.title}`}>
+      {children}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5" />
+      </svg>
+    </a>
+  );
+}
+
+function Lightbox({ shots, index, onChange }: { shots: Shot[]; index: number | null; onChange: (i: number | null) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const open = index !== null;
+  const shot = open ? shots[index] : null;
+  const go = (step: number) => index !== null && onChange((index + step + shots.length) % shots.length);
+
+  useEffect(() => {
+    if (open) ref.current?.showModal();
+    else ref.current?.close();
+  }, [open]);
+  useEffect(() => {
+    stage.current?.scrollTo(0, 0);
+  }, [index]);
+
+  return (
+    <dialog
+      ref={ref}
+      className="lightbox"
+      aria-label={shot?.title}
+      onClose={() => onChange(null)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") go(1);
+        if (e.key === "ArrowLeft") go(-1);
+      }}
+    >
+      {shot && index !== null && (
+        <>
+          <div className="lightbox-bar">
+            <p>
+              {shot.title} <span>{index + 1} / {shots.length}</span>
+            </p>
+            <button type="button" onClick={() => onChange(null)} aria-label="Zamknij">
+              ✕
+            </button>
+          </div>
+          {/* Klik obok zdjęcia zamyka podgląd. */}
+          <div ref={stage} className="lightbox-stage" onClick={(e) => e.target === e.currentTarget && onChange(null)}>
+            <Image key={shot.src} src={shot.src} alt={shot.title} width={shot.width} height={shot.height} unoptimized className={shot.width > shot.height ? "is-wide" : "is-tall"} />
+          </div>
+          <div className="lightbox-nav">
+            <button type="button" onClick={() => go(-1)} aria-label="Poprzednie zdjęcie">
+              ←
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label="Następne zdjęcie">
+              →
+            </button>
+          </div>
+        </>
+      )}
+    </dialog>
+  );
+}
+
+function WorkCard({ project: p, flip }: { project: Project; flip: boolean }) {
+  const url = `https://${p.domain}`;
+  const [zoomed, setZoomed] = useState<number | null>(null);
+  const shots: Shot[] = [
+    { src: p.desktop, title: `${p.name} na komputerze`, width: 2000, height: 1250 },
+    { src: p.phone, title: `${p.name} na telefonie`, width: 780, height: 1688 },
+    ...(p.panel ?? []).map((s) => ({ src: s.image, title: `Panel: ${s.title.toLowerCase()}`, width: 2000, height: 1280 })),
+  ];
+  return (
+    <SpotlightCard className="work-card grid grid-cols-1 lg:grid-cols-[1fr_1.45fr]">
+      <div className={`flex flex-col items-start p-7 md:p-10 ${flip ? "lg:order-2" : ""}`}>
+        <p className="font-mono text-xs text-indigo-300">{p.kind}</p>
+        <h3 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">{p.name}</h3>
+        <p className="mt-4 leading-relaxed text-[#b9c0d4]">{p.text}</p>
+        <ul className="mt-6 space-y-3 text-sm">
+          {p.points.map((t) => (
+            <li key={t} className="flex items-start gap-3 text-[#d4d8e4]">
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-500/20 text-[11px] text-indigo-200" aria-hidden="true">
+                ✓
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <ul className="mt-7 flex flex-wrap gap-2" aria-label="Technologie">
+          {p.tech.map((t) => (
+            <li key={t} className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-[#aab1c4]">
+              {t}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 lg:mt-auto lg:pt-8">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            Zobacz {p.domain} <span className="arrow">↗</span>
+          </a>
+          {p.note && <p className="mt-4 text-xs text-muted">{p.note}</p>}
+        </div>
+      </div>
+
+      <div className={`work-stage order-first ${flip ? "lg:order-1" : "lg:order-none"}`} style={{ "--glow": p.glow } as CSSProperties}>
+        <div className="work-browser">
+          <div className="work-bar" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <span>{p.domain}</span>
+          </div>
+          <ZoomLink shot={shots[0]} onOpen={() => setZoomed(0)}>
+            <Image src={p.desktop} alt={`Strona główna ${p.domain} na komputerze`} width={2000} height={1250} sizes="(min-width: 1024px) 600px, 90vw" />
+          </ZoomLink>
+        </div>
+        <div className="work-phone">
+          <ZoomLink shot={shots[1]} onOpen={() => setZoomed(1)}>
+            <Image src={p.phone} alt={`Strona główna ${p.domain} na telefonie`} width={780} height={1688} sizes="170px" />
+          </ZoomLink>
+        </div>
+      </div>
+
+      {p.panel && (
+        <div className="border-t border-white/[0.07] p-7 md:p-10 lg:order-3 lg:col-span-2">
+          <div className="flex flex-col justify-between gap-2 md:flex-row md:items-baseline">
+            <h4 className="text-xl font-semibold tracking-tight md:text-2xl">Tak wygląda od zaplecza</h4>
+            <p className="text-xs text-muted">Klienci i zamówienia na zrzutach są przykładowe.</p>
+          </div>
+          <ul className="work-panel mt-6">
+            {p.panel.map((s, i) => (
+              <li key={s.title}>
+                <ZoomLink shot={shots[i + 2]} onOpen={() => setZoomed(i + 2)}>
+                  <Image src={s.image} alt={`Panel sklepu: ${s.title.toLowerCase()}`} width={2000} height={1280} sizes="(min-width: 1024px) 340px, 80vw" />
+                </ZoomLink>
+                <p className="mt-4 font-medium text-white">{s.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{s.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <Lightbox shots={shots} index={zoomed} onChange={setZoomed} />
+    </SpotlightCard>
+  );
+}
+
+function Work() {
+  return (
+    <section id="realizacje" className="relative mx-auto max-w-6xl px-5 pt-16 md:pt-24">
+      <SectionHead
+        eyebrow="Portfolio"
+        title={
+          <>
+            <span className="text-gradient">Ostatnie</span> realizacje
+          </>
+        }
+        lead="Od strony klienta i od zaplecza. Wejdź, poklikaj i oceń."
+      />
+      <div className="grid grid-cols-1 gap-4">
+        {projects.map((p, i) => (
+          <Reveal key={p.domain}>
+            <WorkCard project={p} flip={i % 2 === 1} />
+          </Reveal>
+        ))}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Reveal>
+            <SpotlightCard className="h-full p-7 md:p-9">
+              <p className="font-mono text-xs text-cyan-300">W przygotowaniu</p>
+              <h3 className="mt-4 text-2xl font-semibold tracking-tight">Strona dla położnej</h3>
+              <p className="mt-3 leading-relaxed text-muted">Wizytówka z zapisami na zajęcia przed porodem. Wkrótce w sieci.</p>
+            </SpotlightCard>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <SpotlightCard className="flex h-full flex-col items-start p-7 md:p-9">
+              <p className="font-mono text-xs text-violet-300">Następna</p>
+              <h3 className="mt-4 text-2xl font-semibold tracking-tight">Może Twoja?</h3>
+              <a href="#kontakt" className="btn-ghost mt-5">
+                Opowiedz o projekcie <span className="arrow">→</span>
+              </a>
+            </SpotlightCard>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -804,6 +1047,7 @@ export default function Home() {
         <Hero />
         <Services />
         <Highlights />
+        <Work />
         <Process />
         <AiSection />
         <About />

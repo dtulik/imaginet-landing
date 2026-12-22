@@ -224,6 +224,222 @@ button:focus-visible {
   transform: translateY(-4px);
 }
 
+/* ---------- Realizacje: przeglądarka i telefon ze zrzutami ---------- */
+.work-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 28px 24px 40px;
+  background: radial-gradient(70% 70% at 55% 50%, var(--glow), transparent 72%);
+}
+.work-browser {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #12141d;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-browser img,
+.work-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.work-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+}
+.work-bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+.work-bar span {
+  margin: 0 auto;
+  padding: 2px 16px;
+  transform: translateX(-18px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #aab1c4;
+}
+.work-phone {
+  position: absolute;
+  right: 12px;
+  bottom: 18px;
+  width: 23%;
+  overflow: hidden;
+  border-radius: clamp(12px, 2.4vw, 24px);
+  border: clamp(3px, 0.6vw, 6px) solid #12141d;
+  outline: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.9);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-card:hover .work-browser {
+  transform: translateX(-4px);
+}
+.work-card:hover .work-phone {
+  transform: translateY(-10px);
+}
+.work-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.work-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+/* Na telefonie zrzuty panelu przesuwa się palcem w bok. */
+@media (max-width: 767px) {
+  .work-panel {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 14px;
+    margin-inline: -28px;
+    padding-inline: 28px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 28px;
+    scrollbar-width: none;
+  }
+  .work-panel li {
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 1024px) {
+  .work-stage {
+    padding: 48px 56px 48px 16px;
+  }
+  .work-phone {
+    right: 24px;
+    bottom: 32px;
+  }
+}
+
+/* ---------- Powiększanie zdjęć ---------- */
+.zoom {
+  position: relative;
+  display: block;
+  cursor: zoom-in;
+}
+.zoom svg {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: rgba(5, 6, 10, 0.78);
+  color: #fff;
+  transition: transform 0.25s, background 0.25s;
+}
+.zoom:hover svg {
+  transform: scale(1.15);
+  background: var(--color-indigo);
+}
+.work-phone .zoom svg {
+  display: none;
+}
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(5, 6, 10, 0.97);
+  color: var(--color-fg);
+}
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.lightbox::backdrop {
+  background: transparent;
+}
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+}
+.lightbox-bar span {
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.lightbox button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.lightbox button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.lightbox-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 20px 20px;
+}
+.lightbox-stage {
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 20px;
+}
+.lightbox-stage img {
+  flex-shrink: 0;
+  margin: auto;
+  border-radius: 12px;
+}
+.lightbox-stage .is-tall {
+  width: auto;
+  height: 100%;
+}
+.lightbox-stage .is-wide {
+  width: min(100%, calc((100dvh - 150px) * 1.5625));
+  height: auto;
+}
+/* Na telefonie szeroki zrzut jest większy od ekranu i przesuwa się go palcem. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .lightbox-stage .is-wide {
+    width: 760px;
+    max-width: none;
+  }
+}
+/* Telefon trzymany poziomo: pełna szerokość, reszta w pionie. */
+@media (max-height: 480px) {
+  .lightbox-stage .is-wide {
+    width: 100%;
+  }
+}
+
 /* ---------- Primary button (statyczna gradientowa ramka) ---------- */
 .btn-beam {
   position: relative;
