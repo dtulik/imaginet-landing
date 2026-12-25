@@ -399,8 +399,8 @@ function Services() {
         <Reveal className="md:col-span-2" delay={0.08}>
           <SpotlightCard className="h-full p-7">
             <p className="font-mono text-xs text-cyan-300">02 — Wydajność</p>
-            <h3 className="mt-4 text-xl font-semibold tracking-tight">Diagnostyka i optymalizacja</h3>
-            <p className="mt-3 text-sm leading-relaxed text-muted">Znajdę źródło problemów ze stabilnością i szybkością. Dostaniesz konkretny plan naprawy.</p>
+            <h3 className="mt-4 text-xl font-semibold tracking-tight">System działa wolno?</h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted">Sprawdzę, co spowalnia aplikację lub bazę danych. Dostaniesz listę przyczyn, plan naprawy i wycenę.</p>
             <Sparkline />
           </SpotlightCard>
         </Reveal>
@@ -425,14 +425,39 @@ function Services() {
           </SpotlightCard>
         </Reveal>
 
-        <Reveal className="md:col-span-6" delay={0.05}>
-          <SpotlightCard className="flex flex-col items-start justify-between gap-6 p-7 md:flex-row md:items-center md:p-9">
-            <div>
-              <p className="font-mono text-xs text-cyan-300">05 — Architektura i konsultacje</p>
-              <h3 className="mt-4 text-2xl font-semibold tracking-tight">Druga para oczu dla Twojej technologii.</h3>
-              <p className="mt-3 max-w-2xl leading-relaxed text-muted">Przegląd architektury, wybór technologii, plan migracji. Pomagam podjąć decyzje, zanim staną się kosztowne.</p>
-            </div>
-            <a href="#kontakt" className="btn-ghost shrink-0">
+        <Reveal className="md:col-span-3" delay={0.05}>
+          <SpotlightCard className="flex h-full flex-col items-start p-7 md:p-9">
+            <p className="font-mono text-xs text-cyan-300">05 — Stała opieka</p>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight">Masz system, ale nie masz programisty?</h3>
+            <p className="mt-3 leading-relaxed text-muted">Zajmę się Twoją aplikacją, sklepem lub stroną. Stała kwota miesięcznie, bez zatrudniania kogoś na etat.</p>
+            <ul className="mt-6 mb-8 space-y-2.5 text-sm text-[#d4d8e4]">
+              {["Regularne aktualizacje", "Kontrola, czy wszystko działa", "Drobne poprawki i zmiany"].map((t) => (
+                <li key={t} className="flex items-start gap-3">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-500/15 text-[11px] text-cyan-200">✓</span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <a href="#kontakt" className="btn-ghost mt-auto">
+              Zapytaj o opiekę <span className="arrow">→</span>
+            </a>
+          </SpotlightCard>
+        </Reveal>
+
+        <Reveal className="md:col-span-3" delay={0.1}>
+          <SpotlightCard className="flex h-full flex-col items-start p-7 md:p-9">
+            <p className="font-mono text-xs text-violet-300">06 — Architektura i konsultacje</p>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight">Druga para oczu dla Twojej technologii.</h3>
+            <p className="mt-3 leading-relaxed text-muted">Pomagam podjąć decyzje, zanim staną się kosztowne.</p>
+            <ul className="mt-6 mb-8 space-y-2.5 text-sm text-[#d4d8e4]">
+              {["Przegląd architektury i kodu", "Wybór technologii", "Plan migracji"].map((t) => (
+                <li key={t} className="flex items-start gap-3">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/20 text-[11px] text-violet-200">✓</span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <a href="#kontakt" className="btn-ghost mt-auto">
               Zapytaj o konsultację <span className="arrow">→</span>
             </a>
           </SpotlightCard>
@@ -446,7 +471,7 @@ function Services() {
 
 const highlights = [
   { big: "1:1", title: "Bezpośredni kontakt", text: "Rozmawiasz z osobą, która pisze kod. Bez pośredników." },
-  { big: ".NET", title: "Specjalizacja", text: "Backend, API i integracje to moja codzienność." },
+  { big: "17 lat", title: "Doświadczenie w .NET", text: "Backend, API i integracje to moja codzienność od 2009 roku." },
   { big: "Etapy", title: "Jasny plan", text: "Wiesz, co powstaje, w jakiej kolejności i dlaczego." },
   { big: "Fit", title: "Praktyczne podejście", text: "Tyle technologii, ile naprawdę potrzebuje projekt." },
 ];
@@ -916,7 +941,7 @@ function About() {
             <span className="text-gradient">ułatwiać Ci pracę.</span>
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-[#c4cad8]">
-            Nazywam się Dariusz Tulik. Projektuję i rozwijam backend .NET, API oraz integracje systemów.
+            Nazywam się Dariusz Tulik. Jestem .NET developerem od 2009 roku. Projektuję i rozwijam backend, API oraz integracje systemów.
           </p>
           <p className="mt-4 leading-relaxed text-muted">
             Zaczynam od zrozumienia Twojego biznesu, a dopiero potem dobieram technologię. Dzięki temu powstaje rozwiązanie, które jest proste w utrzymaniu i gotowe na rozwój.
@@ -1012,11 +1037,17 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 border-t border-white/5 px-5 py-10 text-sm text-muted sm:flex-row">
+    <footer className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 border-t border-white/5 px-5 py-10 text-sm text-muted lg:flex-row">
       <a href="#" className="text-lg text-white" aria-label="ImagiNET – strona główna">
         <Brand />
       </a>
-      <p>© {new Date().getFullYear()} ImagiNET · Oprogramowanie dla firm</p>
+      <div className="space-y-1.5 text-center">
+        <p>© {new Date().getFullYear()} ImagiNET · Oprogramowanie dla firm</p>
+        <p className="text-xs">
+          Dariusz Tulik · NIP 6821703094 <span className="hidden md:inline">·</span> <br className="md:hidden" />
+          ul. Księdza Tomasza Banacha 67, 32-095 Sieciechowice
+        </p>
+      </div>
       <div className="flex gap-6">
         <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="transition hover:text-white">
           LinkedIn ↗
